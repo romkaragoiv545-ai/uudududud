@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flower Knows</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">🌸 Flower Knows</div>
+        <div class="nav-icons">
+            <a href="#" id="profileIcon">👤</a>
+            <a href="#" id="cartIcon">🛍️ <span id="cartCount" class="cart-badge">0</span></a>
+        </div>
+    </header>
+
+    <div class="divider"></div>
+
+    <main class="container">
+        <div class="search-wrap">
+            <input type="text" class="search-input" id="searchInput" placeholder="Найти товар...">
+            <button class="search-btn" id="searchBtn">🔍</button>
+        </div>
+
+        <div class="category-tabs">
+            <button class="tab-btn active" data-category="new">✨ Новая коллекция</button>
+            <button class="tab-btn" data-category="popular">🔥 Популярные товары</button>
+            <button class="tab-btn" data-category="recommended">💖 Рекомендовано для вас</button>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-col">
+                <h4>🌸 Flower Knows</h4>
+                <p style="font-size: 14px; color: #b0a6bb;">Косметика с душой</p>
+            </div>
+            <div class="footer-col">
+                <h4>Покупателям</h4>
+                <ul>
+                    <li><a href="#">Доставка</a></li>
+                    <li><a href="#">Оплата</a></li>
+                    <li><a href="#">Возврат</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Контакты</h4>
+                <ul>
+                    <li><a href="mailto:hello@flowerknows.ru">hello@flowerknows.ru</a></li>
+                    <li><a href="tel:+78005553535">8 (800) 555‑55‑55</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 Flower Knows. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <div class="cart-overlay" id="cartOverlay">
+        <div class="cart-modal">
+            <div class="cart-header">
+                <h2>🛒 Корзина</h2>
+                <button class="cart-close" id="cartClose">&times;</button>
+            </div>
+            <div class="cart-body" id="cartBody"></div>
+            <div class="cart-footer" id="cartFooter">
+                <button class="btn-clear" id="cartClear">Очистить корзину</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-overlay" id="profileOverlay">
+        <div class="profile-modal">
+            <div class="profile-header">
+                <h2>👤 Профиль</h2>
+                <button class="profile-close" id="profileClose">&times;</button>
+            </div>
+            <div class="profile-body">
+                <div class="profile-info">
+                    <p><strong>Никнейм:</strong> @flower_lover</p>
+                    <p><strong>Почта:</strong> flower@.com</p>
+                    <p><strong>Адрес:</strong> **************</p>
+                </div>
+                <div class="profile-sections">
+                    <div class="profile-section">
+                        <h4>📦 Доставки</h4>
+                        <ul>
+                            <li>Заказ #1234 – доставлен 12.03.2026</li>
+                            <li>Заказ #1235 – в пути</li>
+                            <li>Заказ #1236 – ожидает подтверждения</li>
+                        </ul>
+                    </div>
+                    <div class="profile-section">
+                        <h4>🛍️ Покупки</h4>
+                        <ul>
+                            <li>Swan Ballet Rouge – 1 шт.</li>
+                            <li>Unicorn Embossed Blush – 2
+
+шт.</li>
+                            <li>Rose Lip Oil – 1 шт.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+
+        const products = [
+            { id: 1, name: 'Swan Ballet Rouge', price: 1800, image: 'https://i.letu.ru/common/img/pim/2025/08/EX_ceff0000-2f1b-4ef5-87fa-5c1085742b74.jpg', badge: 'hit', color: 'pink' },
+            { id: 2, name: 'Unicorn Embossed Blush', price: 2200, image: 'https://www.letu.ru/common/img/pim/2025/12/TL_957c60f0-facc-40a2-8fed-56328b414ef8.jpg', badge: 'new', color: 'purple' },
+            { id: 3, name: 'Rose Lip Oil', price: 1500, image: 'https://avatars.mds.yandex.net/get-mpic/15427292/2a00000196effd463b048efb0cef1d1061a2/orig', badge: null, color: 'mint' },
+            { id: 4, name: 'Peach Blush', price: 1900, image: 'https://avatars.mds.yandex.net/get-mpic/15060735/2a000001981e5e61e55f0eefccf6f83da377/orig', badge: 'hit', color: 'peach' },
+            { id: 5, name: 'Lavender Highlighter', price: 2100, image: 'https://avatars.mds.yandex.net/get-mpic/16479068/2a000001978c7e32f2dbea14941f0a882d64/orig', badge: null, color: 'lavender' },
+            { id: 6, name: 'Sunset Palette', price: 2500, image: 'https://ae-pic-a1.aliexpress-media.com/kf/S67ff91831c744a73a522c5daa8dc6404o.jpg', badge: 'new', color: 'yellow' },
+            { id: 7, name: 'Ocean Gloss', price: 1700, image: 'https://avatars.mds.yandex.net/get-mpic/14058800/2a00000196effe142cc74a1268003db65f90/orig', badge: null, color: 'blue' },
+            { id: 8, name: 'Cherry Lip Balm', price: 1300, image: 'https://www.letu.ru/common/img/pim/2025/12/TL_aeecc504-0354-4626-8532-8c6f48866679.jpg', badge: null, color: 'rose' },
+            { id: 9, name: 'Golden Glow Foundation', price: 2800, image: 'https://img-edg.joomcdn.net/5ef21384afe1dbf5781e7c960009ee7843151aac_original.jpeg', badge: 'new', color: 'yellow' },
+            { id: 10, name: 'Midnight Mascara', price: 1600, image: 'https://i.letu.ru/common/img/pim/2025/08/EX_0362f9cb-0d9b-4ad5-854c-c5271f4558ce.jpg', badge: null, color: 'purple' },
+            { id: 11, name: 'Berry Lip Stain', price: 1400, image: 'https://static.tildacdn.com/stor6337-3131-4235-b038-323665633232/27092420.jpg', badge: 'hit', color: 'rose' },
+            { id: 12, name: 'Cloud Setting Powder', price: 2000, image: 'https://i.letu.ru/common/img/pim/2025/08/EX_6e5f8cbe-bd89-4739-bbb1-2ccadba2be93.jpg', badge: null, color: 'blue' }
+        ];
+
+        
+        const grid = document.getElementById('productGrid');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        let currentCategory = 'new';
+
+        function renderProducts(category) {
+            let sorted;
+            if (category === 'popular') {
+
+                sorted = products.filter(p => p.badge === 'hit');
+            } else if (category === 'new') {
+
+                sorted = products.filter(p => p.badge === 'new');
+            } else {
+
+                sorted = [...products];
+            }
+            grid.innerHTML = '';
+            sorted.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.dataset.color = product.color;
+                if (product.badge) {
+                    const badge = document.createElement('span');
+                    badge.className = `badge ${product.badge === 'hit' ? '' : 'badge-new'}`;
+                    badge.textContent = product.badge === 'hit' ? 'Хит' : 'Новинка';
+                    card.appendChild(badge);
+                }
+                const img = document.createElement('img');
+                img.src = product.image;
+                img.alt = product.name;
+                card.appendChild(img);
+                const h3 = document.createElement('h3');
+                h3.textContent = product.name;
+                card.appendChild(h3);
+                const price = document.createElement('p');
+                price.className = 'product-price';
+                price.textContent = `${
+
+
+product.price.toLocaleString()} ₽`;
+                card.appendChild(price);
+                const btn = document.createElement('button');
+                btn.className = 'btn-add';
+                btn.dataset.name = product.name;
+                btn.dataset.price = product.price;
+                btn.textContent = 'В корзину';
+                card.appendChild(btn);
+                grid.appendChild(card);
+            });
+            document.querySelectorAll('.btn-add').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const name = this.dataset.name || 'Товар';
+                    const price = parseInt(this.dataset.price) || 0;
+                    addToCart(name, price);
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => this.style.transform = '', 150);
+                });
+            });
+            applySearch();
+        }
+
+        function switchCategory(category) {
+            currentCategory = category;
+            tabBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.category === category);
+            });
+            renderProducts(category);
+        }
+
+
+        let cartItems = [];
+        const cartIcon = document.getElementById('cartIcon');
+        const cartOverlay = document.getElementById('cartOverlay');
+        const cartClose = document.getElementById('cartClose');
+        const cartBody = document.getElementById('cartBody');
+        const cartFooter = document.getElementById('cartFooter');
+        const cartClear = document.getElementById('cartClear');
+        const cartCount = document.getElementById('cartCount');
+
+        function openCart() {
+            cartOverlay.classList.add('active');
+            renderCart();
+        }
+        function closeCart() { cartOverlay.classList.remove('active'); }
+
+        cartIcon.addEventListener('click', function(e) {
+            e.preventDefault();
+            openCart();
+        });
+        cartClose.addEventListener('click', closeCart);
+        cartOverlay.addEventListener('click', function(e) {
+            if (e.target === cartOverlay) closeCart();
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeCart();
+                closeProfile();
+            }
+        });
+
+        function addToCart(name, price) {
+            const existing = cartItems.find(item => item.name === name);
+            if (existing) existing.quantity += 1;
+            else cartItems.push({ name, price, quantity: 1 });
+            updateCartCount();
+            showToast(`✅ "${name}" добавлен в корзину!`);
+        }
+
+        function updateCartCount() {
+            const total = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            cartCount.textContent = total;
+        }
+
+        function renderCart() {
+            if (cartItems.length === 0) {
+                cartBody.innerHTML = `
+                    <div class="cart-empty">
+                        <span style="font-size: 48px;">🛍️</span>
+                        <p>Здесь пока ничего нет...</p>
+                    </div>
+                `;
+                cartFooter.style.display = 'none';
+                return;
+            }
+            cartFooter.style.display = 'block';
+            let html = '<ul class="cart-list">';
+            let total = 0;
+            cartItems.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                html += `
+                    <li class="cart-item">
+                        <span class="cart-item-name">${item.name}</span>
+                        <span class="cart-item-quantity">
+                            <button class="qty-btn" data-index="${index}" data-action="dec">−</button>
+                            ${item.quantity}
+                            <butt
+
+
+on class="qty-btn" data-index="${index}" data-action="inc">+</button>
+                        </span>
+                        <span class="cart-item-price">${itemTotal.toLocaleString()} ₽</span>
+                        <button class="cart-item-remove" data-index="${index}">&times;</button>
+                    </li>
+                `;
+            });
+            html += '</ul>';
+            html += `<div class="cart-total">Итого: <strong>${total.toLocaleString()} ₽</strong></div>`;
+            cartBody.innerHTML = html;
+
+            document.querySelectorAll('.qty-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    const action = this.dataset.action;
+                    if (action === 'inc') cartItems[index].quantity += 1;
+                    else if (action === 'dec') {
+                        if (cartItems[index].quantity > 1) cartItems[index].quantity -= 1;
+                        else cartItems.splice(index, 1);
+                    }
+                    updateCartCount();
+                    renderCart();
+                });
+            });
+            document.querySelectorAll('.cart-item-remove').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.dataset.index);
+                    cartItems.splice(index, 1);
+                    updateCartCount();
+                    renderCart();
+                });
+            });
+        }
+
+        cartClear.addEventListener('click', function() {
+            if (cartItems.length === 0) return;
+            if (confirm('Очистить корзину?')) {
+                cartItems = [];
+                updateCartCount();
+                renderCart();
+                showToast('🗑️ Корзина очищена');
+            }
+        });
+
+
+        const profileIcon = document.getElementById('profileIcon');
+        const profileOverlay = document.getElementById('profileOverlay');
+        const profileClose = document.getElementById('profileClose');
+
+        function openProfile() {
+            profileOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeProfile() {
+            profileOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        profileIcon.addEventListener('click', function(e) {
+            e.preventDefault();
+            openProfile();
+        });
+        profileClose.addEventListener('click', closeProfile);
+        profileOverlay.addEventListener('click', function(e) {
+            if (e.target === profileOverlay) closeProfile();
+        });
+
+
+        function applySearch() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                card.style.display = title.includes(query) ? '' : 'none';
+            });
+        }
+
+        document.getElementById('searchBtn').addEventListener('click', applySearch);
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            if (e.key === 'Enter') applySearch();
+            applySearch();
+        });
+
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `
+                <span>🛍️</span>
+                <span>${message}</span>
+                <span class="toast-close">&times;</span>
+            `;
+            container.appendChild(toast);
+            toast.querySelector('.toast-close').addEventListener('click', () => {
+                toa
+
+
+st.classList.add('toast-hide');
+                setTimeout(() => toast.remove(), 300);
+            });
+            setTimeout(() => {
+                toast.classList.add('toast-hide');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const category = this.dataset.category;
+                if (category !== currentCategory) {
+                    switchCategory(category);
+                }
+            });
+        });
+        renderProducts('new');
+        updateCartCount();
+        console.log('🌸 Flower Knows — обновлены категории');
+    </script>
+</body>
+</html>
+
+
+
+
